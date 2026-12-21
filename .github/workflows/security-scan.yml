@@ -40,6 +40,10 @@ jobs:
           semgrep scan --config auto --json \
             --output semgrep-report.json . || true
 
+      - name: Generate consolidated report
+        run: |
+          python scripts/normalize_reports.py
+
       - name: Upload security scan reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,4 +52,5 @@ jobs:
           path: |
             bandit-report.json
             semgrep-report.json
+            consolidated-report.json
           if-no-files-found: warn
