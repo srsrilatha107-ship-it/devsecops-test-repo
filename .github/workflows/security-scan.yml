@@ -44,6 +44,15 @@ jobs:
         run: |
           python scripts/normalize_reports.py
 
+      
+      - name: Send report to Flask backend
+        env:
+          DEVSECOPS_API_URL: ${{ secrets.DEVSECOPS_API_URL }}
+          DEVSECOPS_API_TOKEN: ${{ secrets.DEVSECOPS_API_TOKEN }}
+        run: |
+          python scripts/send_report.py
+
+
       - name: Upload security scan reports
         if: always()
         uses: actions/upload-artifact@v4
