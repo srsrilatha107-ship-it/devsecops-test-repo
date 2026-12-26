@@ -1,15 +1,33 @@
 
+import os
 import hashlib
+import hmac
 
 # Student Management System
 
-# Intentionally insecure demo credentials
-ADMIN_PASSWORD = "admin123"
-
-
 def hash_password(password):
-    # Intentionally weak MD5 hashing for security testing
-    return hashlib.md5(password.encode()).hexdigest()
+    # Use PBKDF2 with a random salt
+    salt = os.urandom(16)
+
+    password_hash = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode(),
+        salt,
+        600000
+    )
+
+    return salt, password_hash
+
+
+def verify_password(password, salt, stored_hash):
+    password_hash = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode(),
+        salt,
+        600000
+    )
+
+    return hmac.compare_digest(password_hash, stored_hash)
 
 
 def student_login():
@@ -18,14 +36,22 @@ def student_login():
     username = input("Enter username: ")
     password = input("Enter password: ")
 
-    if username == "admin":
-        if hash_password(password) == hash_password(ADMIN_PASSWORD):
-            print("Login successful!")
-            print("Welcome to Student Management System.")
-        else:
-            print("Invalid password.")
+    admin_username = os.environ.get("ADMIN_USERNAME")
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+
+    if not admin_username or not admin_password:
+        print("Admin credentials are not configured.")
+        return
+
+    salt, stored_hash = hash_password(admin_password)
+
+    if username == admin_username and verify_password(
+        password, salt, stored_hash
+    ):
+        print("Login successful!")
+        print("Welcome to Student Management System.")
     else:
-        print("User not found.")
+        print("Invalid username or password.")
 
 
 if __name__ == "__main__":
